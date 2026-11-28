@@ -1,17 +1,39 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import HistoryTable from '../components/HistoryTable.astro';
+// import EmailCapture from '../components/EmailCapture.astro';
+import { getSmartLink } from '../data/tracks';
 
-const fanlink = 'https://etmae.fanlink.tv/anythingforyou';
-const spotifyLink = 'https://etmae.fanlink.tv/anythingforyou';
-const deezerLink = 'https://etmae.fanlink.tv/anythingforyou';
+const featuredSlug = 'anything-exe';
+const featuredSmartLink = getSmartLink(featuredSlug);
+const featuredLinkPath = `/link/${featuredSlug}`;
+const featuredSpotify =
+	featuredSmartLink.platforms?.spotify ||
+	'https://open.spotify.com/intl-es/artist/7fWUYFa97FKwkz8XJ2JWGS';
+const featuredApple = featuredSmartLink.platforms?.appleMusic || featuredLinkPath;
+
 const socialLinks = [
-	{ label: 'YouTube', href: 'https://www.youtube.com/@etmae', icon: 'youtube', eyebrow: 'SÍGUEME EN' },
-	{ label: 'Instagram', href: 'https://www.instagram.com/etmae.xm/', icon: 'instagram', eyebrow: 'SÍGUEME EN' },
-	{ label: 'Facebook', href: 'https://www.facebook.com/Etmaemusic', icon: 'facebook', eyebrow: 'SÍGUEME EN' },
-	{ label: 'TikTok', href: 'https://www.tiktok.com/@etmae.xm', icon: 'video', eyebrow: 'SÍGUEME EN' },
-	{ label: 'Snapchat', href: 'https://www.snapchat.com/add/etmaemusic?share_id=rbcUyvKnMCM&locale=es-MX', icon: 'camera', eyebrow: 'SÍGUEME EN' },
-	{ label: 'contacto@etmae.com', href: 'mailto:contacto@etmae.com', icon: 'mail', eyebrow: 'ESCRÍBEME A', external: false },
+	{
+		label: 'TikTok @etmae.xm',
+		href: 'https://www.tiktok.com/@etmae.xm',
+		icon: 'tiktok',
+		eyebrow: 'ARCHIVO VIVO / CLIPS',
+		highlight: true,
+	},
+	{
+		label: 'Instagram @etmae.xm',
+		href: 'https://www.instagram.com/etmae.xm/',
+		icon: 'instagram',
+		eyebrow: 'BITÁCORAS / COMUNIDAD',
+		highlight: true,
+	},
+	{
+		label: 'YouTube @etmae',
+		href: 'https://www.youtube.com/@etmae',
+		icon: 'youtube',
+		eyebrow: 'SHORTS / VISUALES',
+		highlight: false,
+	},
 ];
 ---
 
@@ -42,14 +64,29 @@ const socialLinks = [
 				<p class="manifesto">De la soledad<br />nació el <em>sonido.</em></p>
 				<p class="intro">Recuerdos convertidos en archivos. Emociones que siguen ejecutándose. Música electrónica para quienes habitan entre la nostalgia y el ruido.</p>
 				<div class="hero-actions">
-					<a class="win-button primary" href={fanlink} target="_blank" rel="noreferrer">
+					<a class="win-button primary" href={featuredLinkPath}>
 						<svg><use href="#i-play"></use></svg>
 						ESCUCHAR ANYTHING.EXE
 					</a>
 					<a class="text-link" href="#archivo">ABRIR ARCHIVO <svg><use href="#i-arrow"></use></svg></a>
 				</div>
+				<div class="hero-channels" aria-label="Canales principales de Etmae">
+					<span class="hero-channels-label">SEÑALES ACTIVAS:</span>
+					<a class="channel-pill is-featured" href="https://www.tiktok.com/@etmae.xm" target="_blank" rel="noreferrer">
+						<svg><use href="#i-tiktok"></use></svg>
+						TikTok @etmae.xm
+					</a>
+					<a class="channel-pill is-featured" href="https://www.instagram.com/etmae.xm/" target="_blank" rel="noreferrer">
+						<svg><use href="#i-instagram"></use></svg>
+						Instagram @etmae.xm
+					</a>
+					<a class="channel-pill" href="https://open.spotify.com/intl-es/artist/7fWUYFa97FKwkz8XJ2JWGS" target="_blank" rel="noreferrer">
+						<svg><use href="#i-spotify"></use></svg>
+						Spotify
+					</a>
+				</div>
 			</div>
-			<div class="hero-visual" aria-label="Visual temporal para portada de Etmae">
+			<div class="hero-visual" aria-label="Portada de Anything.exe">
 				<div class="window media-window">
 					<div class="titlebar">
 						<span><svg><use href="#i-folder"></use></svg> NOW_PLAYING.EXE</span>
@@ -60,14 +97,14 @@ const socialLinks = [
 						<span class="image-status" aria-hidden="true">ANYTHING_EXE.JPG / 1024 × 1024</span>
 					</div>
 					<div class="player-strip">
-						<a class="player-play" href={fanlink} target="_blank" rel="noreferrer" aria-label="Abrir Anything.exe"><svg><use href="#i-play"></use></svg></a>
+						<a class="player-play" href={featuredLinkPath} aria-label="Abrir smart link de Anything.exe"><svg><use href="#i-play"></use></svg></a>
 						<div>
 							<strong>ANYTHING.EXE</strong>
 							<span>ETMAE / 2026</span>
 						</div>
 						<div class="stream-services">
-							<a href={spotifyLink} target="_blank" rel="noreferrer">SPOTIFY</a>
-							<a href={deezerLink} target="_blank" rel="noreferrer">DEEZER</a>
+							<a href={featuredSpotify} target="_blank" rel="noreferrer">SPOTIFY</a>
+							<a href={featuredApple} target={featuredApple.startsWith('http') ? '_blank' : undefined} rel={featuredApple.startsWith('http') ? 'noreferrer' : undefined}>MÁS</a>
 						</div>
 					</div>
 				</div>
@@ -125,20 +162,29 @@ const socialLinks = [
 			<div class="connect-copy">
 				<p class="eyebrow"><span></span> CANALES ABIERTOS</p>
 				<h2>ENCUÉNTRAME<br />EN LA RED.</h2>
-				<p>La señal continúa fuera de esta ventana.</p>
+				<p>La señal continúa en TikTok, Instagram, YouTube y Spotify.</p>
+				<a class="connect-mail" href="mailto:contacto@etmae.com">
+					<svg><use href="#i-mail"></use></svg>
+					contacto@etmae.com
+				</a>
+				{/* Captura de correo pausada temporalmente
+				<div class="connect-email-wrap">
+					<EmailCapture compact source="home-connect" />
+				</div>
+				*/}
 			</div>
 			<div class="social-grid">
-				<a class="social-card main-link" href="https://open.spotify.com/intl-es/artist/7fWUYFa97FKwkz8XJ2JWGS?si=gtQxsMzSTW6OH_z-3D313g" target="_blank" rel="noreferrer">
+				<a class="social-card main-link" href="https://open.spotify.com/intl-es/artist/7fWUYFa97FKwkz8XJ2JWGS" target="_blank" rel="noreferrer">
 					<svg><use href="#i-spotify"></use></svg>
 					<div><small>ESCUCHA AHORA</small><strong>Spotify</strong></div>
 					<svg class="external"><use href="#i-external"></use></svg>
 				</a>
 				{socialLinks.map((social) => (
 					<a
-						class="social-card"
+						class:list={['social-card', { 'is-highlight': social.highlight }]}
 						href={social.href}
-						target={social.external === false ? undefined : '_blank'}
-						rel={social.external === false ? undefined : 'noreferrer'}
+						target="_blank"
+						rel="noreferrer"
 					>
 						<svg><use href={`#i-${social.icon}`}></use></svg>
 						<div><small>{social.eyebrow}</small><strong>{social.label}</strong></div>

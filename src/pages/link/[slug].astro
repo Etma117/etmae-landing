@@ -1,0 +1,157 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+// import EmailCapture from '../../components/EmailCapture.astro';
+import {
+	tracks,
+	getSmartLink,
+	getTrackPlatforms,
+	getTrackCover,
+	type Track,
+} from '../../data/tracks';
+
+export function getStaticPaths() {
+	return tracks.map((track) => ({
+		params: { slug: track.slug },
+		props: { track },
+	}));
+}
+
+interface Props {
+	track: Track;
+}
+
+const { track } = Astro.props;
+const smartLink = getSmartLink(track.slug);
+const platforms = getTrackPlatforms(track);
+const cover = getTrackCover(track);
+const spotifyArtistUrl =
+	'https://open.spotify.com/intl-es/artist/7fWUYFa97FKwkz8XJ2JWGS';
+---
+
+<BaseLayout
+	title={`${track.title} — Escuchar | Etmae`}
+	description={`${track.title} (${track.code}) por Etmae. ${track.teaser}`}
+>
+	<main>
+		<section class="smartlink-page">
+			<div class="smartlink-shell">
+				<div class="window smartlink-window">
+					<div class="titlebar purple">
+						<span><svg><use href="#i-sound"></use></svg> C:\ETMAE\LINK\{track.code}</span>
+						<div class="window-controls" aria-hidden="true"><i>_</i><i>□</i><i>×</i></div>
+					</div>
+					<div class="smartlink-body">
+						<div class="smartlink-head">
+							<div class="smartlink-cover">
+								<img
+									src={cover || '/logo-etmae-lp.png'}
+									alt={`Portada de ${track.title} por Etmae`}
+									width="600"
+									height="600"
+								/>
+							</div>
+							<div class="smartlink-meta">
+								<p class="eyebrow"><span></span> {track.code} / {track.year}</p>
+								<h1>{track.title}</h1>
+								<p class="smartlink-teaser">{track.teaser}</p>
+							</div>
+						</div>
+
+						{smartLink.spotifyTrackId ? (
+							<div class="embed-box">
+								<iframe
+									title={`Reproductor de Spotify: ${track.title}`}
+									src={`https://open.spotify.com/embed/track/${smartLink.spotifyTrackId}?utm_source=generator&theme=0`}
+									width="100%"
+									height="152"
+									frameborder="0"
+									allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+									loading="lazy"
+								></iframe>
+							</div>
+						) : smartLink.previewUrl ? (
+							<div class="preview-player">
+								<span class="preview-label">PREVIEW / 30s</span>
+								<audio controls preload="none" src={smartLink.previewUrl}></audio>
+							</div>
+						) : null}
+
+						<div class="platform-list" aria-label="Plataformas de escucha">
+							{platforms.length > 0 ? (
+								platforms.map((platform) => (
+									<a
+										class:list={['platform-row', { 'is-primary': platform.key === 'spotify' }]}
+										href={platform.url}
+										target="_blank"
+										rel="noreferrer"
+									>
+										<span class="platform-name">
+											<svg>
+												<use
+													href={
+														platform.key === 'spotify'
+															? '#i-spotify'
+															: platform.key === 'youtube' || platform.key === 'youtubeMusic'
+																? '#i-youtube'
+																: platform.key === 'itunes'
+																	? '#i-bag'
+																	: '#i-music'
+													}
+												></use>
+											</svg>
+											<strong>{platform.label}</strong>
+										</span>
+										<span class="platform-cta">
+											<svg><use href={platform.key === 'itunes' ? '#i-bag' : '#i-play'}></use></svg>
+											{platform.action}
+										</span>
+									</a>
+								))
+							) : (
+								<a class="platform-row is-primary" href={track.href || spotifyArtistUrl} target="_blank" rel="noreferrer">
+									<span class="platform-name">
+										<svg><use href="#i-spotify"></use></svg>
+										<strong>Escuchar en Spotify (Perfil Etmae)</strong>
+									</span>
+									<span class="platform-cta">
+										ABRIR <svg><use href="#i-external"></use></svg>
+									</span>
+								</a>
+							)}
+						</div>
+
+						<div class="smartlink-footer-actions">
+							<a class="win-button" href={`/historia/${track.slug}`}>
+								<svg><use href="#i-doc"></use></svg>
+								LEER BITÁCORA ({track.code})
+							</a>
+							<a class="text-link" href="/#musica">
+								<svg><use href="#i-back"></use></svg>
+								VER TODO EL ARCHIVO
+							</a>
+						</div>
+
+						<div class="quick-social-strip">
+							<span>SEÑALES ACTIVAS:</span>
+							<a href="https://www.tiktok.com/@etmae.xm" target="_blank" rel="noreferrer">
+								<svg><use href="#i-tiktok"></use></svg> TikTok @etmae.xm
+							</a>
+							<a href="https://www.instagram.com/etmae.xm/" target="_blank" rel="noreferrer">
+								<svg><use href="#i-instagram"></use></svg> Instagram @etmae.xm
+							</a>
+						</div>
+					</div>
+				</div>
+
+				{/* Captura de correo pausada temporalmente
+				<EmailCapture
+					compact
+					source={`link-${track.slug}`}
+					heading="DESBLOQUEA EL PRÓXIMO CODE"
+					copy="Deja tu correo para recibir acceso anticipado antes del lanzamiento oficial."
+				/>
+				*/}
+			</div>
+		</section>
+	</main>
+</BaseLayout>

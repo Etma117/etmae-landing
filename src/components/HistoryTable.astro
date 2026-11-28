@@ -1,5 +1,5 @@
 ---
-import { tracks } from '../data/tracks';
+import { tracks, hasListeningLink } from '../data/tracks';
 
 const pageSize = 10;
 const totalPages = Math.ceil(tracks.length / pageSize);
@@ -19,9 +19,9 @@ const totalPages = Math.ceil(tracks.length / pageSize);
 				<span><strong>{track.title}</strong><small>{track.code}</small></span>
 			</span>
 			<span>{track.year}</span>
-			{track.href ? (
-				<a class="row-action" href={track.href} target="_blank" rel="noreferrer">
-					{track.featured ? 'ESCUCHAR' : 'ABRIR'} <svg><use href="#i-external"></use></svg>
+			{hasListeningLink(track) ? (
+				<a class="row-action" href={`/link/${track.slug}`}>
+					{track.featured ? 'ESCUCHAR' : 'ABRIR'} <svg><use href="#i-play"></use></svg>
 				</a>
 			) : (
 				<span class="row-action is-pending">PRONTO</span>
@@ -50,7 +50,7 @@ const totalPages = Math.ceil(tracks.length / pageSize);
 		<button type="button" class="pager-btn" data-page-next aria-label="Página siguiente">▶</button>
 	</nav>
 </div>
-<p class="track-note">* ABRIR lanza el smart link cuando está disponible. LEER abre la bitácora. Los demás llegan pronto a Spotify.</p>
+<p class="track-note">* ABRIR lleva al smart link propio en etmae.com con todas las plataformas. LEER abre la bitácora con audio.</p>
 
 <script>
 	const PAGE_SIZE = 10;

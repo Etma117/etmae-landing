@@ -1,0 +1,103 @@
+---
+interface Props {
+	compact?: boolean;
+	heading?: string;
+	copy?: string;
+	source?: string;
+}
+
+const {
+	compact = false,
+	heading = 'ACCESO ANTICIPADO A UN CODE INÉDITO',
+	copy = 'Deja tu correo. Sin spam: solo el archivo cuando se abra la próxima señal.',
+	source = 'etmae.com',
+} = Astro.props;
+
+// Configura aquí tu endpoint gratuito de Formspree, Buttondown o Web3Forms
+// Ejemplo Formspree: 'https://formspree.io/f/tu-id'
+const EMAIL_ENDPOINT = '';
+---
+
+<div class:list={['window email-window', { 'is-compact': compact }]}>
+	<div class="titlebar purple">
+		<span><svg><use href="#i-mail"></use></svg> ACCESO_CODE.EXE</span>
+		<div class="window-controls" aria-hidden="true"><i>_</i><i>×</i></div>
+	</div>
+	<div class="email-body">
+		<p class="email-eyebrow">C:\ETMAE\ARCHIVO&gt; SUSCRIBIRSE</p>
+		<h3>{heading}</h3>
+		<p class="email-copy">{copy}</p>
+		<form
+			class="email-form"
+			data-email-form
+			data-endpoint={EMAIL_ENDPOINT}
+			data-source={source}
+		>
+			<label class="sr-only" for={`email-${source}`}>Tu correo electrónico</label>
+			<input
+				id={`email-${source}`}
+				name="email"
+				type="email"
+				required
+				autocomplete="email"
+				placeholder="tu@correo.com"
+			/>
+			<button class="win-button primary" type="submit">SOLICITAR ACCESO</button>
+		</form>
+		<p class="email-status" data-email-status aria-live="polite"></p>
+	</div>
+</div>
+
+<script>
+	document.querySelectorAll<HTMLFormElement>('[data-email-form]').forEach((form) => {
+		if (form.dataset.bound === 'true') return;
+		form.dataset.bound = 'true';
+
+		const status = form.parentElement?.querySelector<HTMLElement>('[data-email-status]');
+		const endpoint = form.dataset.endpoint?.trim();
+		const source = form.dataset.source || 'etmae.com';
+
+		form.addEventListener('submit', async (event) => {
+			event.preventDefault();
+			const input = form.querySelector<HTMLInputElement>('input[name="email"]');
+			const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+			const email = input?.value.trim();
+			if (!email) return;
+
+			if (!endpoint) {
+				if (status) {
+					status.textContent = '[ INFO ] Formulario listo. Conecta tu endpoint gratuito en EmailCapture.astro (Formspree / Buttondown) o escribe a contacto@etmae.com.';
+					status.classList.add('is-visible');
+				}
+				return;
+			}
+
+			if (button) button.disabled = true;
+			if (status) {
+				status.textContent = '[ ... ] Registrando señal...';
+				status.classList.add('is-visible');
+			}
+
+			try {
+				const res = await fetch(endpoint, {
+					method: 'POST',
+					headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+					body: JSON.stringify({ email, source }),
+				});
+
+				if (!res.ok) throw new Error('Error de envío');
+
+				form.reset();
+				if (status) {
+					status.textContent = '[ OK ] Señal registrada. Te avisaré antes de abrir el próximo CODE.';
+				}
+			} catch {
+				if (status) {
+					status.textContent = '[ ERROR ] No se pudo enviar ahora. Intenta de nuevo o escribe a contacto@etmae.com.';
+				}
+			} finally {
+				if (button) button.disabled = false;
+			}
+		});
+	});
+</script>

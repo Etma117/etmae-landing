@@ -1,13 +1,54 @@
+import smartlinksData from './smartlinks.json';
+
+export type PlatformKey =
+	| 'spotify'
+	| 'appleMusic'
+	| 'deezer'
+	| 'itunes'
+	| 'youtube'
+	| 'youtubeMusic'
+	| 'tidal'
+	| 'amazonMusic'
+	| 'soundcloud';
+
+export type SmartLinkEntry = {
+	isrc?: string;
+	spotifyTrackId?: string;
+	thumbnailUrl?: string;
+	previewUrl?: string;
+	platforms?: Partial<Record<PlatformKey, string>>;
+	updatedAt?: string;
+};
+
 export type Track = {
 	slug: string;
 	title: string;
 	year: string;
 	code: string;
 	href?: string;
+	isrc?: string;
+	upc?: string;
+	spotifyUrl?: string;
+	youtubeUrl?: string;
+	cover?: string;
 	teaser: string;
 	story: string[];
 	featured?: boolean;
 };
+
+const smartlinks = smartlinksData as Record<string, SmartLinkEntry>;
+
+export const PLATFORM_ORDER: { key: PlatformKey; label: string; action: string }[] = [
+	{ key: 'spotify', label: 'Spotify', action: 'PLAY' },
+	{ key: 'appleMusic', label: 'Apple Music', action: 'PLAY' },
+	{ key: 'deezer', label: 'Deezer', action: 'PLAY' },
+	{ key: 'itunes', label: 'iTunes', action: 'BUY' },
+	{ key: 'youtube', label: 'YouTube', action: 'PLAY' },
+	{ key: 'youtubeMusic', label: 'YouTube Music', action: 'PLAY' },
+	{ key: 'tidal', label: 'Tidal', action: 'PLAY' },
+	{ key: 'amazonMusic', label: 'Amazon Music', action: 'PLAY' },
+	{ key: 'soundcloud', label: 'SoundCloud', action: 'PLAY' },
+];
 
 export const tracks: Track[] = [
 	{
@@ -16,6 +57,7 @@ export const tracks: Track[] = [
 		year: '2026',
 		code: 'ANYTHING.EXE',
 		href: 'https://etmae.fanlink.tv/anythingforyou',
+		cover: '/anything-exe-artwork.jpg',
 		featured: true,
 		teaser: 'Darlo todo por la ilusión que uno mismo construyó.',
 		story: [
@@ -29,6 +71,7 @@ export const tracks: Track[] = [
 		year: '2026',
 		code: 'NOLOVE.ERR',
 		href: 'https://fanlink.tv/noloveerr',
+		cover: '/no-love-left-artwork.jpeg',
 		teaser: 'Darlo todo por alcanzar algo que nunca existió.',
 		story: [
 			'Nace del deseo de mejorar. De darlo todo por una persona. De creer que, si uno se esfuerza lo suficiente, por fin va a alcanzar eso que parece amor.',
@@ -41,6 +84,7 @@ export const tracks: Track[] = [
 		year: '2026',
 		code: 'TMW.EXE',
 		href: 'https://etmae.fanlink.tv/tellmewhy',
+		cover: '/tell-me-why-artwork.png',
 		teaser: 'El porqué que se queda cuando el amor no llega a ser.',
 		story: [
 			'Hay amores que no llegan a tener nombre. Solo una pregunta que se queda en el pecho cuando la señal no vuelve.',
@@ -350,6 +394,49 @@ export const tracks: Track[] = [
 
 export function getTrack(slug: string) {
 	return tracks.find((track) => track.slug === slug);
+}
+
+export function getSmartLink(slug: string): SmartLinkEntry {
+	return smartlinks[slug] ?? {};
+}
+
+export function getTrackPlatforms(track: Track) {
+	const entry = getSmartLink(track.slug);
+	const query = encodeURIComponent(`Etmae ${track.title}`);
+	const appleUrl = entry.platforms?.appleMusic;
+	const derivedItunes =
+		entry.platforms?.itunes ||
+		(appleUrl
+			? appleUrl
+					.replace('https://music.apple.com/', 'https://itunes.apple.com/')
+					.replace(/([?&])uo=4/, '$1app=itunes')
+			: undefined);
+
+	const merged: Partial<Record<PlatformKey, string>> = {
+		// 5 plataformas mínimas garantizadas (sin Audiomack)
+		spotify: `https://open.spotify.com/search/${query}`,
+		appleMusic: `https://music.apple.com/search?term=${query}`,
+		deezer: `https://www.deezer.com/search/${query}`,
+		itunes: `https://music.apple.com/search?term=${query}`,
+		youtube: `https://www.youtube.com/results?search_query=${query}`,
+		...(entry.platforms ?? {}),
+		...(derivedItunes ? { itunes: derivedItunes } : {}),
+		...(track.spotifyUrl ? { spotify: track.spotifyUrl } : {}),
+		...(track.youtubeUrl ? { youtube: track.youtubeUrl } : {}),
+	};
+
+	return PLATFORM_ORDER.filter((p) => Boolean(merged[p.key])).map((p) => ({
+		...p,
+		url: merged[p.key] as string,
+	}));
+}
+
+export function hasListeningLink(track: Track) {
+	return getTrackPlatforms(track).length > 0 || Boolean(track.href);
+}
+
+export function getTrackCover(track: Track) {
+	return track.cover || getSmartLink(track.slug).thumbnailUrl;
 }
 
 export function getAdjacentTracks(slug: string) {

@@ -1,6 +1,13 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { tracks, getAdjacentTracks, type Track } from '../../data/tracks';
+// import EmailCapture from '../../components/EmailCapture.astro';
+import {
+	tracks,
+	getAdjacentTracks,
+	getSmartLink,
+	hasListeningLink,
+	type Track,
+} from '../../data/tracks';
 
 export function getStaticPaths() {
 	return tracks.map((track) => ({
@@ -15,6 +22,8 @@ interface Props {
 
 const { track } = Astro.props;
 const { previous, next } = getAdjacentTracks(track.slug);
+const smartLink = getSmartLink(track.slug);
+const available = hasListeningLink(track);
 const fileName = track.code;
 ---
 
@@ -39,11 +48,31 @@ const fileName = track.code;
 						<div class="story-body">
 							{track.story.map((paragraph) => <p>{paragraph}</p>)}
 						</div>
+
+						{smartLink.spotifyTrackId ? (
+							<div class="embed-box">
+								<iframe
+									title={`Reproductor de Spotify: ${track.title}`}
+									src={`https://open.spotify.com/embed/track/${smartLink.spotifyTrackId}?utm_source=generator&theme=0`}
+									width="100%"
+									height="152"
+									frameborder="0"
+									allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"
+									loading="lazy"
+								></iframe>
+							</div>
+						) : smartLink.previewUrl ? (
+							<div class="preview-player">
+								<span class="preview-label">SEÑAL DE AUDIO / PREVIEW 30s</span>
+								<audio controls preload="none" src={smartLink.previewUrl}></audio>
+							</div>
+						) : null}
+
 						<div class="story-actions">
-							{track.href ? (
-								<a class="win-button primary" href={track.href} target="_blank" rel="noreferrer">
+							{available ? (
+								<a class="win-button primary" href={`/link/${track.slug}`}>
 									<svg><use href="#i-play"></use></svg>
-									ESCUCHAR
+									ESCUCHAR EN PLATAFORMAS
 								</a>
 							) : (
 								<span class="win-button is-pending">PRONTO EN SPOTIFY</span>
@@ -92,11 +121,11 @@ const fileName = track.code;
 							</div>
 						</div>
 					)}
-					{track.href ? (
-						<a class="story-nav-card" href={track.href} target="_blank" rel="noreferrer">
-							<svg><use href="#i-external"></use></svg>
+					{available ? (
+						<a class="story-nav-card" href={`/link/${track.slug}`}>
+							<svg><use href="#i-sound"></use></svg>
 							<div>
-								<small>SMART LINK</small>
+								<small>SMART LINK PROPIO</small>
 								<strong>Abrir transmisión</strong>
 							</div>
 						</a>
@@ -109,6 +138,16 @@ const fileName = track.code;
 							</div>
 						</div>
 					)}
+					{/* Captura de correo pausada temporalmente
+					<div class="story-email-wrap">
+						<EmailCapture
+							compact
+							source={`story-${track.slug}`}
+							heading="RECIBE EL PRÓXIMO CODE"
+							copy="Si esta bitácora te resonó, deja tu correo para escuchar lo próximo antes que salga."
+						/>
+					</div>
+					*/}
 				</aside>
 			</div>
 		</section>
